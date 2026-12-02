@@ -13,11 +13,29 @@
 .story-finance .metric { font-size: clamp(20px, 3vw, 29px); }
 .story-caption { margin: 8px 0 14px; }
 .story-caption:last-child { margin-bottom: 0; }
+.pitch-jumps { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 4px; }
+#toast { pointer-events:none; }
+.scorecard { margin:0; }
+.scorecard .metric { color:#ffcf68; }
+.recovery-inputs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:14px 0; }
+.recovery-inputs label { display:grid; align-content:start; gap:6px; }
+.recovery-inputs input, .yield-select { width:100%; color:#edf4fc; background:#0b1320; border:1px solid #586c85; border-radius:8px; min-height:44px; padding:8px; font:inherit; }
+.yield-select { width:auto; max-width:100%; }
+.yield-table { width:100%; border-collapse:collapse; margin-top:12px; font-size:14px; }
+.yield-table th, .yield-table td { padding:10px 6px; text-align:right; border-bottom:1px solid #324359; }
+.yield-table th:first-child { text-align:left; }
+.score-caption { margin:8px 0 0; }
+#yieldTitle:focus, #yieldIndexTitle:focus, #recoveryTitle:focus { outline:2px solid #ffcb58; outline-offset:4px; }
+@media(max-width:560px) { .recovery-inputs {grid-template-columns:1fr;} .yield-table {font-size:12px;} }
 </style></head><body><div class="shell"><div class="top"><div><div class="brand">EXECUTION <b>OS™</b></div><div class="small">Every Customer. Every Source. Every Time.</div></div><div class="pill">SUMMIT AUTO GROUP · SYNTHETIC PILOT</div></div><header class="hero">
   <div class="eyebrow">DEALERSHIP PILOT DEMO · DAVID COOK</div>
   <h1>Manage the now. Manage the win.</h1>
   <p class="pitch"><strong>You already paid to get the customer in the door. What happened next?</strong> Pick one customer who left without buying. What did you expect your team to do? Did a sales manager step in? Who owned the follow-up?</p>
   <p class="pitch">Set a clear expectation for every employee and see in real time whether it’s being met. Act while there’s still time to win the customer and see what the dealership stood to lose or actually earned.</p>
+  <div class="pitch-jumps" aria-label="Pitch shortcuts">
+    <button class="btn primary" id="pitchRecovery">Calculate gross profit you could win back</button>
+    <button class="btn" id="pitchYield">See Opportunity Yield Index</button>
+  </div>
 </header>
 <div class="notice" id="startupNotice">If the demo controls do not respond, <a href="https://brunouno123.github.io/execution-os-demo/" style="color:inherit">open the interactive demo on GitHub Pages</a>.</div>
 <section class="card story" id="leadStory" aria-labelledby="leadStoryTitle" tabindex="-1">
@@ -47,10 +65,70 @@
   <div id="storyStatus" class="status" role="status"></div>
 </section>
 <div class="card" style="border-color:#a67840;margin-bottom:10px"><div class="row"><div><div class="eyebrow">EXECUTIVE MONEY CLOCK · SIMULATION</div><div id="clock" class="metric red" aria-live="off">$0</div><div class="small">Modeled exposure since opening, not booked loss or verified recovery</div></div><div style="min-width:180px;flex:1;max-width:350px"><button class="btn primary full" id="power">TURN ON EXECUTION OS</button><div id="powerStatus" class="small" style="text-align:center">Standby · Activate to begin interventions</div></div></div><div class="grid" style="margin-top:14px"><div><div class="label">Open exposure</div><div class="metric red" id="open">—</div></div><div><div class="label">Resolved workflow exposure</div><div class="metric green" id="resolved">—</div></div><div><div class="label">Verified gross · simulation</div><div class="metric" id="verifiedGross">$0</div></div><div><div class="label">Annualized modeled exposure</div><div class="metric" id="annual">—</div></div></div></div>
-<nav class="nav" aria-label="Demo sections"><button class="tab active" data-tab="xray">Dealer X-Ray</button><button class="tab" data-tab="academy">Execution Academy</button><button class="tab" data-tab="owner">Owner Command</button><button class="tab" data-tab="roi">12-Month ROI</button><button class="tab" data-tab="audit">Audit Trail</button></nav>
+<nav class="nav" aria-label="Demo sections"><button class="tab active" data-tab="xray">Dealer X-Ray</button><button class="tab" data-tab="academy">Execution Academy</button><button class="tab" data-tab="owner">Owner Command</button><button class="tab" data-tab="yield">Yield &amp; Gross Recovery</button><button class="tab" data-tab="roi">12-Month ROI</button><button class="tab" data-tab="audit">Audit Trail</button></nav>
 <section id="xray" class="stack"><div class="row"><h2>Recovery workbench</h2><span class="pill" id="xrayStatus">MONITORING</span></div><div class="notice">Open a guided walkthrough or document a manager intervention below. An intervention activates Execution OS if it is on standby. Each intervention goes to the audit trail.</div><div id="opportunities" class="grid two"></div></section>
 <section id="academy" class="stack hide"><h2>Execution Academy™</h2><div class="callout"><strong>Standard: Internet lead</strong><div style="margin-top:6px">Assigned rep sends a personalized text within 10 minutes when contact consent allows, attempts the dealership-approved call process, documents the interaction, and schedules the next action. This is a configurable dealership policy, not a universal legal requirement.</div></div><div class="card"><h3>New hire · Alex Rivera</h3><p>Complete the learning path in order. Classroom knowledge is distinct from observed field execution.</p><div id="trainingSteps"></div><div class="divider"></div><div class="row"><span class="small">Field performance verification requires evidence from a live CRM in production.</span><button id="resetTraining" class="btn ghost">Reset learning path</button></div></div><div class="card"><h3>Coaching assignment</h3><p id="coachingStatus"></p><button id="coach" class="btn primary">Document manager coaching</button></div></section>
-<section id="owner" class="stack hide"><h2>Dealer Principal Command Center</h2><div id="ownerMetrics" class="grid"></div><div class="grid two"><div class="card"><h3>GSM · Morgan Lee</h3><div id="gsmDetail"></div></div><div class="card"><h3>GM · Casey Reed</h3><div id="gmDetail"></div></div></div><div class="card"><h3>Owner's question</h3><p>Did a sales manager get involved with the Ram customer? See what was missed, who recovered the opportunity, and the simulated gross that followed.</p><button class="btn" id="ownerShowroom">Open Ram truck walkthrough</button></div></section>
+<section id="owner" class="stack hide"><h2>Dealer Principal Command Center</h2><div id="ownerMetrics" class="grid"></div><div class="card">
+  <h3>30-day pilot proposal</h3>
+  <p>Start on one rooftop with internet leads and unsold showroom traffic. Agree on the standards, capture a baseline, and review exceptions daily with the GSM. At day 30, compare on-time execution and sale yield by source and reconcile recovered deals with recorded gross.</p>
+  <button class="btn" id="ownerYield">Open yield and gross recovery</button>
+</div><div class="grid two"><div class="card"><h3>GSM · Morgan Lee</h3><div id="gsmDetail"></div></div><div class="card"><h3>GM · Casey Reed</h3><div id="gmDetail"></div></div></div><div class="card"><h3>Owner's question</h3><p>Did a sales manager get involved with the Ram customer? See what was missed, who recovered the opportunity, and the simulated gross that followed.</p><button class="btn" id="ownerShowroom">Open Ram truck walkthrough</button></div></section>
+<section id="yield" class="stack hide" aria-labelledby="yieldTitle">
+  <h2 id="yieldTitle" tabindex="-1">Yield &amp; Gross Recovery</h2>
+  <div class="card scorecard" aria-labelledby="recoveryTitle">
+    <h3 id="recoveryTitle" tabindex="-1">How much gross profit could we win back?</h3>
+    <p>Use your last 30 days. Count each customer opportunity once where a missed step left a chance to recover the deal.</p>
+    <div class="recovery-inputs">
+      <label for="recoveryMissed">Recoverable missed opportunities per month
+        <input id="recoveryMissed" type="number" min="0" max="100000" step="1" value="30" inputmode="numeric">
+      </label>
+      <label for="recoveryRate">Estimated share recovered as extra sales (%)
+        <input id="recoveryRate" type="number" min="0" max="100" step="any" value="25" inputmode="decimal">
+      </label>
+      <label for="recoveryGross">Average gross profit per extra sale ($)
+        <input id="recoveryGross" type="number" min="0" max="1000000" step="any" value="5000" inputmode="decimal">
+      </label>
+    </div>
+    <div class="grid" role="status" aria-label="Modeled recovery results">
+      <div><div class="label">Additional sales per month</div><div class="metric" id="recoveryUnits"></div></div>
+      <div><div class="label">Modeled monthly gross</div><div class="metric green" id="recoveryMonth"></div></div>
+      <div><div class="label">Modeled annual gross</div><div class="metric" id="recoveryYear"></div></div>
+      <div><div class="label">Recorded gross · simulation</div><div class="metric" id="recoveryRecorded">$0</div></div>
+    </div>
+    <p class="small score-caption">Illustrative inputs. Monthly gross equals missed opportunities × estimated recovery rate × gross per sale. Annual gross assumes 12 equivalent months. Keep this estimate separate from the Money Clock exposure and recorded gross.</p>
+  </div>
+  <div class="card" aria-labelledby="yieldIndexTitle">
+    <h3 id="yieldIndexTitle" tabindex="-1">Opportunity Yield Index</h3>
+    <p>Confirmed sales ÷ unique eligible opportunities. Compare the same 100 sales across two stores, then filter by source to see what the total hides.</p>
+    <label for="yieldSource">Opportunity source</label>
+    <select class="yield-select" id="yieldSource">
+      <option value="all">All sources</option>
+      <option value="internet">Internet leads</option>
+      <option value="showroom">Showroom</option>
+      <option value="phone">Phone</option>
+      <option value="service">Service-to-sales</option>
+    </select>
+    <table class="yield-table">
+      <caption class="small">Simulated monthly comparison</caption>
+      <thead><tr><th scope="col">Example</th><th scope="col">Opportunities</th><th scope="col">Sales</th><th scope="col">Yield</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Store A</th><td id="yieldAOpps"></td><td id="yieldASales"></td><td id="yieldARate"></td></tr>
+        <tr><th scope="row">Store B</th><td id="yieldBOpps"></td><td id="yieldBSales"></td><td id="yieldBRate"></td></tr>
+      </tbody>
+    </table>
+    <p class="small score-caption">For a pilot, count each eligible customer opportunity once, assign one source, and use the same sales attribution window for both periods.</p>
+  </div>
+  <div class="card" aria-labelledby="pitchEvidence">
+    <div class="row"><h3 id="pitchEvidence">Execution Index™ and walkthrough results</h3><button class="btn" id="yieldAudit">Review the audit trail</button></div>
+    <div class="grid" role="status" aria-label="Walkthrough results">
+      <div><div class="label">Execution Index™</div><div class="metric" id="executionScore"></div><div class="small" id="executionCount"></div></div>
+      <div><div class="label">Appointments booked</div><div class="metric" id="pitchBookings">0</div></div>
+      <div><div class="label">Confirmed simulated sales</div><div class="metric" id="pitchSales">0</div></div>
+      <div><div class="label">Simulated gross from confirmed sales</div><div class="metric" id="pitchGross">$0</div></div>
+    </div>
+    <p class="small score-caption">The demo Execution Index uses equal-weight checks. It counts the original standard once reviewed and the assigned callback once verified on time. An appointment updates the booking count. Only the recorded Ram sale adds to sales and gross.</p>
+  </div>
+</section>
 <section id="roi" class="stack hide"><h2>12-Month Impact Simulator</h2><div class="notice">Illustrative scenario, not a forecast. Exposure is based on a hypothetical daily opportunity pool × 260 operating days. Improvement means avoided modeled exposure, not guaranteed sales or gross.</div><div class="card"><div class="row"><strong>Assumed reduction in exposure</strong><span class="metric yellow" id="rateLabel">30%</span></div><input type="range" id="rate" min="0" max="60" step="5" value="30" aria-label="Assumed reduction percentage"><div class="grid two"><div><div class="label">Annual modeled baseline</div><div class="metric" id="baseline"></div></div><div><div class="label">Potential avoided exposure</div><div class="metric green" id="avoided"></div></div></div><div class="divider"></div><div class="label">Illustrative comparison</div><div class="small">Current baseline</div><div class="bar"><div style="width:100%;background:#ed8888"></div></div><div class="small" style="margin-top:10px">After intervention</div><div class="bar"><div id="afterBar" style="width:70%"></div></div></div></section>
 <section id="audit" class="stack hide"><div class="row"><h2 id="auditTitle" tabindex="-1">Activity & evidence log</h2><button id="export" class="btn">Export CSV</button></div><div class="notice">Synthetic activity log stored locally in this browser. Export is a file download; no customer information is transmitted.</div><div class="card" id="events"></div></section>
 <div class="footer"><div class="notice" id="jsHealth" role="status">Checking interactive controls…</div><div class="row"><span>Prototype v3 · local browser persistence · no CRM integration</span><button class="btn ghost" id="resetAll">Reset complete demo</button></div><p>Money Clock is an animated scenario based on hypothetical daily exposure, not real-time accounting. Workflow completion never automatically counts as a sale. Real dealership use requires CRM permissions, data security, verified outcomes and pilot acceptance testing.</p></div></div><div id="toast" role="status"></div>
@@ -192,7 +270,63 @@ function storyForOpportunity(id) {
   });
 }
 
-function draw(){drawStory();var open=exposure(),done=total()-open;$('open').textContent=money(open);$('resolved').textContent=money(done);$('annual').textContent=money(open*260);$('verifiedGross').textContent=money(verifiedGross());$('power').textContent=state.on?'EXECUTION OS ACTIVE · TURN OFF':'TURN ON EXECUTION OS';$('power').className='btn full '+(state.on?'success':'primary');$('powerStatus').textContent=state.on?'Active · recovery actions available':'Standby · Activate to begin interventions';$('xrayStatus').textContent=state.on?'ACTIVE':'MONITORING';
+var yieldSources = {
+  internet: [[45, 20], [500, 35]],
+  showroom: [[65, 55], [200, 40]],
+  phone: [[25, 15], [200, 15]],
+  service: [[15, 10], [100, 10]]
+};
+
+function percent(numerator, denominator) {
+  return denominator ? (100 * numerator / denominator).toLocaleString('en-US', {
+    maximumFractionDigits: 1
+  }) + '%' : '—';
+}
+
+function drawYield() {
+  var source = $('yieldSource').value;
+  var stores = source === 'all'
+    ? Object.keys(yieldSources).reduce(function (totals, key) {
+        return totals.map(function (total, index) {
+          return [total[0] + yieldSources[key][index][0], total[1] + yieldSources[key][index][1]];
+        });
+      }, [[0, 0], [0, 0]])
+    : yieldSources[source];
+  stores.forEach(function (store, index) {
+    var prefix = index ? 'yieldB' : 'yieldA';
+    $(prefix + 'Opps').textContent = store[0].toLocaleString('en-US');
+    $(prefix + 'Sales').textContent = store[1];
+    $(prefix + 'Rate').textContent = percent(store[1], store[0]);
+  });
+}
+
+function drawRecovery() {
+  var fields = ['recoveryMissed', 'recoveryRate', 'recoveryGross'].map($);
+  var valid = fields.every(function (input) {
+    return input.validity.valid && Number.isFinite(input.valueAsNumber);
+  });
+  var units = valid ? fields[0].valueAsNumber * fields[1].valueAsNumber / 100 : 0;
+  var monthly = units * fields[2].valueAsNumber;
+  $('recoveryUnits').textContent = valid ? units.toLocaleString('en-US', {maximumFractionDigits: 2}) : '—';
+  $('recoveryMonth').textContent = valid ? money(monthly) : '—';
+  $('recoveryYear').textContent = valid ? money(monthly * 12) : '—';
+}
+
+function drawPitchEvidence() {
+  var steps = [state.leadStoryStep, state.showroomStoryStep];
+  var misses = steps.filter(function (step) { return step >= 1; }).length;
+  var onTimeCallbacks = steps.filter(function (step) { return step >= 3; }).length;
+  var checked = misses + onTimeCallbacks;
+  var gross = money(verifiedGross());
+  $('executionScore').textContent = percent(onTimeCallbacks, checked);
+  $('executionCount').textContent = checked ? onTimeCallbacks + ' of ' + checked + ' checked standards met' : 'Start a walkthrough to score execution.';
+  $('pitchBookings').textContent = onTimeCallbacks;
+  $('pitchSales').textContent = state.showroomStoryStep === 4 ? 1 : 0;
+  $('pitchGross').textContent = gross;
+  $('recoveryRecorded').textContent = gross;
+}
+
+function draw(){drawStory();drawPitchEvidence();var open=exposure(),done=total()-open;$('open').textContent=money(open);$('resolved').textContent=money(done);$('annual').textContent=money(open*260);$('verifiedGross').textContent=money(verifiedGross());$('power').textContent=state.on?'EXECUTION OS ACTIVE · TURN OFF':'TURN ON EXECUTION OS';$('power').className='btn full '+(state.on?'success':'primary');$('powerStatus').textContent=state.on?'Active · recovery actions available':'Standby · Activate to begin interventions';$('xrayStatus').textContent=state.on?'ACTIVE':'MONITORING';
 $('opportunities').innerHTML=initial.map(function(o){var resolved=state.resolved.indexOf(o.id)>=0;var guided=storyForOpportunity(o.id);return '<div class="card"><div class="row"><h3>'+o.name+'</h3><span class="pill">'+(resolved?'RESOLVED':'AT RISK')+'</span></div><div class="metric '+(resolved?'green':'red')+'">'+money(o.amount)+'</div><p class="small">'+o.person+' · '+o.manager+'</p><p class="small">Standard: '+o.standard+'</p><button class="btn '+(resolved?'ghost':'primary')+' full" data-intervene="'+o.id+'" '+(!guided&&resolved?'disabled':'')+'>'+(guided?(resolved?'Review walkthrough':'Open walkthrough'):resolved?'Workflow resolved':state.on?'Intervene & document':'Activate & document intervention')+'</button></div>'}).join('');
 var labels=['Review policy & example','Pass classroom scenario','Demonstrate simulated field execution'];$('trainingSteps').innerHTML=labels.map(function(label,i){return '<div class="feature"><div><strong>'+(i+1)+'. '+label+'</strong><div class="status">'+(state.training>i?'Completed':state.training===i?'Ready':'Locked until prior step')+'</div></div><button class="btn" data-training="'+i+'" '+(state.training!==i?'disabled':'')+'>'+(state.training>i?'Done':'Complete')+'</button></div>'}).join('');$('coachingStatus').textContent=state.coached?'Manager coaching documented in synthetic audit trail.':'Manager coaching is pending. Teaching is a management responsibility.';$('coach').disabled=state.coached||state.training===0;
 $('ownerMetrics').innerHTML=[['Training progress',state.training+'/3'],['Coaching',state.coached?'Complete':'Pending'],['Interventions',state.resolved.length+'/4'],['Verified gross · simulation',money(verifiedGross())]].map(function(a){return '<div class="card"><div class="label">'+a[0]+'</div><div class="metric">'+a[1]+'</div></div>'}).join('');$('gsmDetail').innerHTML='<p>Assigned 2 opportunities · resolved '+initial.filter(function(o){return o.manager==='Morgan Lee'&&state.resolved.indexOf(o.id)>=0}).length+'</p><p>Coaching: '+(state.coached?'Documented':'Pending')+'</p>';$('gmDetail').innerHTML='<p>Assigned 2 opportunities · resolved '+initial.filter(function(o){return o.manager==='Casey Reed'&&state.resolved.indexOf(o.id)>=0}).length+'</p><p>Accountability: '+state.resolved.length+' of 4 workflows resolved across the store</p>';
@@ -203,6 +337,18 @@ $('power').addEventListener('click',function(){state.on=!state.on;log(state.on?'
 document.querySelectorAll('[data-story]').forEach(function (button) {
   button.addEventListener('click', function () { selectStory(button.dataset.story, false); });
 });
+$('yieldSource').addEventListener('change', drawYield);
+['recoveryMissed', 'recoveryRate', 'recoveryGross'].forEach(function (id) {
+  $(id).addEventListener('input', drawRecovery);
+});
+function jumpToSection(tab, heading) {
+  openTab(tab);
+  $(heading).focus();
+}
+$('pitchRecovery').addEventListener('click', function () { jumpToSection('yield', 'recoveryTitle'); });
+$('pitchYield').addEventListener('click', function () { jumpToSection('yield', 'yieldIndexTitle'); });
+$('ownerYield').addEventListener('click', function () { jumpToSection('yield', 'yieldTitle'); });
+$('yieldAudit').addEventListener('click', function () { jumpToSection('audit', 'auditTitle'); });
 $('ownerShowroom').addEventListener('click', function () { selectStory('showroom', true); });
 document.querySelectorAll('[data-tab]').forEach(function (button) {
   button.addEventListener('click', function () { openTab(button.dataset.tab); });
@@ -217,6 +363,6 @@ if (!state.on) {
   state.on = true;
   log('Execution OS activated for a manager intervention');
 }
-state.resolved.push(id);log('Manager intervention documented for '+initial.find(function(o){return o.id===id}).name+'; outcome unverified');draw();toast('Workflow resolved · gross not verified')});$('trainingSteps').addEventListener('click',function(e){var b=e.target.closest('[data-training]');if(!b||Number(b.dataset.training)!==state.training)return;state.training++;log('Academy step '+state.training+' completed (simulation)');draw();toast('Training step completed')});$('coach').addEventListener('click',function(){if(state.training===0||state.coached)return;state.coached=true;log('GSM coaching documented for Alex Rivera (simulation)');draw();toast('Manager coaching recorded')});$('resetTraining').addEventListener('click',function(){state.training=0;state.coached=false;log('Training pathway reset');draw()});$('rate').addEventListener('input',function(){state.rate=Number(this.value);draw()});$('resetAll').addEventListener('click',function(){if(!confirm('Reset all synthetic demo activity?'))return;state=fresh();openTab('xray');draw();clock();toast('Demo reset')});$('export').addEventListener('click',function(){var lines=['timestamp,event'].concat(state.events.map(function(e){return '"'+e.time+'","'+e.message.replace(/"/g,'""')+'"'}));var blob=new Blob([lines.join('\r\n')],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='execution-os-audit.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},1000);toast('CSV export prepared')});openTab('xray');draw();clock();setInterval(clock,1000);$('startupNotice').classList.add('hide');$('jsHealth').textContent='Demo ready. Choose a guided scenario to see the dealership’s standard, the intervention, and the outcome.';
+state.resolved.push(id);log('Manager intervention documented for '+initial.find(function(o){return o.id===id}).name+'; outcome unverified');draw();toast('Workflow resolved · gross not verified')});$('trainingSteps').addEventListener('click',function(e){var b=e.target.closest('[data-training]');if(!b||Number(b.dataset.training)!==state.training)return;state.training++;log('Academy step '+state.training+' completed (simulation)');draw();toast('Training step completed')});$('coach').addEventListener('click',function(){if(state.training===0||state.coached)return;state.coached=true;log('GSM coaching documented for Alex Rivera (simulation)');draw();toast('Manager coaching recorded')});$('resetTraining').addEventListener('click',function(){state.training=0;state.coached=false;log('Training pathway reset');draw()});$('rate').addEventListener('input',function(){state.rate=Number(this.value);draw()});$('resetAll').addEventListener('click',function(){if(!confirm('Reset all synthetic demo activity?'))return;state=fresh();['recoveryMissed','recoveryRate','recoveryGross'].forEach(function(id){$(id).value=$(id).defaultValue});$('yieldSource').selectedIndex=0;drawRecovery();drawYield();openTab('xray');draw();clock();toast('Demo reset')});$('export').addEventListener('click',function(){var lines=['timestamp,event'].concat(state.events.map(function(e){return '"'+e.time+'","'+e.message.replace(/"/g,'""')+'"'}));var blob=new Blob([lines.join('\r\n')],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='execution-os-audit.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},1000);toast('CSV export prepared')});drawYield();drawRecovery();openTab('xray');draw();clock();setInterval(clock,1000);$('startupNotice').classList.add('hide');$('jsHealth').textContent='Demo ready. Choose a guided scenario to see the dealership’s standard, the intervention, and the outcome.';
 })();
 </script></body></html>
